@@ -30,20 +30,20 @@ a{color:#aaa;text-decoration:none;font-size:15px}
 <a href="https://codmopail115-cloud.github.io/arc-store1/">🛒 متجر ARC</a>
 </main>
 <script>
-const API='https://thiqa.codmopail115.workers.dev'; // رابط الـ Worker
+const API='https://mxwikodjldnampqiffnp.supabase.co/rest/v1/rpc/vote';
+const KEY='sb_publishable_FWiBdZfb1QEdalIpvdOEYg_hTZBg8lf';
 const btn=document.getElementById('btn'),msg=document.getElementById('msg'),num=document.getElementById('num');
-async function call(method){
-  const r=await fetch(API,{method});
-  if(!r.ok)throw new Error(r.status);
+async function call(doVote){
+  const r=await fetch(API,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({do_vote:doVote})});
+  if(!r.ok)throw new Error(r.status+' '+await r.text());
   const d=await r.json();
   num.textContent=d.count;
   if(d.voted){btn.disabled=true;msg.textContent='تم تسجيل صوتك ✓';}
 }
-if(API)call('GET').catch(()=>{});
+call(false).catch(e=>{msg.textContent='خطأ: '+e.message});
 btn.onclick=async()=>{
-  if(!API){msg.textContent='العداد لسه ما تفعّل';return}
   btn.disabled=true;
-  try{await call('POST')}catch(e){btn.disabled=false;msg.textContent='ما وصل صوتك، حاول مرة ثانية'}
+  try{await call(true)}catch(e){btn.disabled=false;msg.textContent='ما وصل صوتك: '+e.message}
 };
 </script>
 
